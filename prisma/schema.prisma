@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Studant {
+  id   String @id @default(uuid())
+  name String
+  class String?
+  teamId String?
+  team Team? @relation(fields: [teamId], references: [id])
+}
+
+model Team {
+  id   String @id @default(uuid())
+  name String
+  gameStage GAME_STAGE @default(LABIRINTO_1)
+  numberOfCommands Int @default(0)
+
+  studants Studant[]
+  rankingScore Int @default(0)
+  winned Boolean @default(false)
+}
+
+enum GAME_STAGE {
+  LABIRINTO_1
+  LABIRINTO_2
+  LABIRINTO_3
+}
