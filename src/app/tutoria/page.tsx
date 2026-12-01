@@ -1,0 +1,15 @@
+'use client';
+import { useEffect,useState } from 'react';
+import Link from 'next/link';
+import MazeCanvas from '@/src/components/game/MazeCanvas';
+import CommandsPanel from '@/src/components/game/CommandsPanel';
+import { animateCommands,type Direction } from '@/src/lib/game/game-engine';
+import { useClickSound } from '@/src/lib/maker/use-click-sound';
+const maze=[[1,1,1,1,1,1,1],[1,2,0,0,1,0,1],[1,1,1,0,1,0,1],[1,0,0,0,0,0,1],[1,0,1,1,1,0,1],[1,0,0,0,0,3,1],[1,1,1,1,1,1,1]];
+const start={x:1,y:1};
+export default function Tutoria(){const [commands,setCommands]=useState<Direction[]>([]),[robot,setRobot]=useState(start),[active,setActive]=useState(-1),[executing,setExecuting]=useState(false),[message,setMessage]=useState('Monte uma sequência de setas e leve o robô até a saída laranja!');const sound=useClickSound();const [tests,setTests]=useState(10);
+ function add(d:Direction){if(executing||commands.length>=150)return;sound(({UP:620,DOWN:390,LEFT:470,RIGHT:550})[d]);setCommands(c=>[...c,d])}
+ useEffect(()=>{const onKey=(e:KeyboardEvent)=>{const m:Record<string,Direction>={ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT'};if(m[e.key]){e.preventDefault();add(m[e.key])}if(e.key==='Backspace'){e.preventDefault();setCommands(c=>c.slice(0,-1))}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)});
+ async function run(finish:boolean){if(executing||!commands.length||(!finish&&tests<1))return;if(!finish)setTests(t=>t-1);setExecuting(true);const result=await animateCommands(maze,start,commands,(p,i)=>{setRobot(p);setActive(i)},260);setMessage(result.success?'🎉 Você conseguiu! Agora está pronto para competir.':result.wallCollision?'🧱 O robô bateu numa parede. Tente outra sequência.':'Ainda faltam movimentos até a saída.');if(finish&&!result.success)setCommands([]);setTimeout(()=>{setRobot(start);setActive(-1);setExecuting(false)},450)}
+ return <main className="maker-bg p-4 md:p-8"><div className="maker-content max-w-[1540px] mx-auto"><Link href="/" className="text-cyan-300 font-bold">← VOLTAR</Link><div className="text-center mt-5"><div className="text-6xl float">🎮</div><h1 className="neon-title text-5xl md:text-7xl font-black mt-3">APRENDER A JOGAR</h1><p className="text-slate-300 text-xl mt-3">Use as setas na tela ou no teclado. TESTAR mostra o caminho; CONCLUIR tenta chegar à saída.</p></div><div role="status" className="glass rounded-xl p-4 my-7 text-center text-cyan-200 font-bold">{message}</div><div className="grid xl:grid-cols-[minmax(0,1fr)_540px] gap-6"><section className="glass rounded-3xl p-6 flex flex-col items-center pt-10"><MazeCanvas maze={maze} robot={robot}/><p className="text-center mt-5 text-slate-300">🟩 Início &nbsp; 🟧 Saída &nbsp; 🤖 Robô</p></section><CommandsPanel commands={commands} activeCommandIndex={active} remainingExecutions={tests} isExecuting={executing} onAddCommand={add} onRemoveLast={()=>setCommands(c=>c.slice(0,-1))} onClear={()=>{setCommands([]);setRobot(start);setMessage('Sequência limpa. Comece de novo!')}} onTest={()=>run(false)} onFinish={()=>run(true)}/></div></div></main>
+}

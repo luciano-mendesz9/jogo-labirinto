@@ -45,10 +45,10 @@ export default function CommandsPanel({
   onFinish,
 }: CommandsPanelProps) {
   return (
-    <div className="w-full max-w-[420px] flex flex-col gap-4">
+    <div className="w-full max-w-[540px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-900 content-start">
 
       {/* COMANDOS */}
-      <div className="bg-white rounded-2xl shadow-xl p-5">
+      <div className="bg-white rounded-2xl shadow-xl p-3 md:col-start-1 md:row-start-1">
 
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold text-xl">
@@ -69,13 +69,13 @@ export default function CommandsPanel({
             p-3
           "
         >
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-4 gap-2">
             {commands.map((command, index) => (
               <div
                 key={index}
                 className={`
-                  w-12
-                  h-12
+                  w-full
+                  aspect-square
                   rounded-xl
                   flex
                   items-center
@@ -104,7 +104,7 @@ export default function CommandsPanel({
       </div>
 
       {/* AÇÕES */}
-      <div className="bg-white rounded-2xl shadow-xl p-5 flex flex-col gap-3">
+      <div className="bg-white rounded-2xl shadow-xl p-4 flex flex-col gap-3 md:col-span-2 md:row-start-2">
 
         <button
           disabled={
@@ -158,7 +158,7 @@ export default function CommandsPanel({
       </div>
 
       {/* CONTROLE */}
-      <div className="bg-white rounded-2xl shadow-xl p-5">
+      <div className="bg-white rounded-2xl shadow-xl p-3 md:col-start-2 md:row-start-1">
 
         <h3 className="font-bold text-center text-xl mb-4">
           Controle

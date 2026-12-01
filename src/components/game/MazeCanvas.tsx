@@ -8,11 +8,13 @@ type Position = {
 type MazeCanvasProps = {
   maze: number[][];
   robot: Position;
+  compact?: boolean;
 };
 
 export default function MazeCanvas({
   maze,
   robot,
+  compact = false,
 }: MazeCanvasProps) {
   const cols = maze[0]?.length ?? 0;
 
@@ -39,10 +41,7 @@ export default function MazeCanvas({
                 key={`${x}-${y}`}
                 className={`
                   relative
-                  w-8
-                  h-8
-                  md:w-9
-                  md:h-9
+                  ${compact ? 'w-5 h-5 md:w-6 md:h-6' : 'w-8 h-8 md:w-9 md:h-9'}
                   border-[0.5px]
                   border-slate-200
                   ${
@@ -66,16 +65,7 @@ export default function MazeCanvas({
                       justify-center
                     "
                   >
-                    <div
-                      className="
-                        w-4
-                        h-4
-                        rounded-full
-                        bg-blue-600
-                        shadow-lg
-                        animate-pulse
-                      "
-                    />
+                    <span role="img" aria-label="Robô" className={`${compact ? 'text-base' : 'text-2xl'} leading-none drop-shadow-md`}>🤖</span>
                   </div>
                 )}
               </div>

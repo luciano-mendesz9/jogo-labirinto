@@ -1,0 +1,1 @@
+ALTER TABLE "Competition" ADD COLUMN "selectedStages" INTEGER[] NOT NULL DEFAULT ARRAY[1, 2, 3]::INTEGER[];

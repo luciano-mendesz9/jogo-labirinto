@@ -4,30 +4,45 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
-model Studant {
-  id   String @id @default(uuid())
-  name String
-  class String?
-  teamId String?
-  team Team? @relation(fields: [teamId], references: [id])
+model Competition {
+  id        String   @id @default("active")
+  code      String   @unique
+  status    String   @default("WAITING")
+  createdAt DateTime @default(now())
+  startedAt DateTime?
+  endedAt   DateTime?
+  selectedStages Json @default("[1,2,3]")
+  players   Player[]
 }
 
-model Team {
-  id   String @id @default(uuid())
-  name String
-  gameStage GAME_STAGE @default(LABIRINTO_1)
-  numberOfCommands Int @default(0)
+model Player {
+  id             String      @id @default(uuid())
+  token          String      @unique @default(uuid())
+  name           String
+  avatar         Int
+  status         String      @default("PENDING")
+  completedStages Int        @default(0)
+  totalCommands  Int         @default(0)
+  commands       Json        @default("[]")
+  revision       Int         @default(0)
+  testsLeft      Int         @default(10)
+  joinedAt       DateTime    @default(now())
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  competitionId  String
+  competition    Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
 
-  studants Studant[]
-  rankingScore Int @default(0)
-  winned Boolean @default(false)
+  @@index([competitionId, status])
 }
 
-enum GAME_STAGE {
-  LABIRINTO_1
-  LABIRINTO_2
-  LABIRINTO_3
+model CompetitionHistory {
+  id         String   @id
+  code       String
+  endedAt    DateTime
+  snapshot   Json
+
+  @@index([endedAt])
 }
