@@ -8,9 +8,9 @@ export function publicPlayer(p: PlayerRow): PublicPlayer {
     totalCommands:p.totalCommands, commandCount:commands.length, joinedAt:p.joinedAt.toISOString() };
 }
 export async function currentCompetition(admin=false): Promise<PublicCompetition | null> {
-  const round = getCompetition();
+  const round = await getCompetition();
   if (!round) return null;
-  const players = getPlayers().filter(p=>admin || p.status==='APPROVED').map(publicPlayer);
+  const players = (await getPlayers()).filter(p=>admin || p.status==='APPROVED').map(publicPlayer);
   return {code:round.code,status:round.status as CompetitionStatus,selectedStages:stagesFromDatabase(round.selectedStages),startedAt:round.startedAt?.toISOString()??null,
     players:sortedPlayers(players)};
 }

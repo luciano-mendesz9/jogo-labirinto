@@ -3,16 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "db:setup": "RUST_LOG=info prisma migrate deploy && prisma generate",
-    "predev": "npm run db:setup",
+    "db:migrate": "prisma migrate deploy",
+    "db:generate": "prisma generate",
     "dev": "next dev --hostname 0.0.0.0",
     "build": "next build",
-    "prestart": "npm run db:setup",
     "start": "next start --hostname 0.0.0.0",
     "postinstall": "npx prisma generate",
     "lint": "eslint"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@next/env": "^16.2.9",
     "@prisma/client": "^7.8.0",
     "next": "16.2.9",
     "prisma": "^7.8.0",

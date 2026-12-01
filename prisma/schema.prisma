@@ -4,16 +4,16 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 model Competition {
   id        String   @id @default("active")
   code      String   @unique
   status    String   @default("WAITING")
-  createdAt DateTime @default(now())
-  startedAt DateTime?
-  endedAt   DateTime?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  startedAt DateTime? @db.Timestamptz(3)
+  endedAt   DateTime? @db.Timestamptz(3)
   selectedStages Json @default("[1,2,3]")
   players   Player[]
 }
@@ -29,9 +29,9 @@ model Player {
   commands       Json        @default("[]")
   revision       Int         @default(0)
   testsLeft      Int         @default(10)
-  joinedAt       DateTime    @default(now())
-  startedAt      DateTime?
-  finishedAt     DateTime?
+  joinedAt       DateTime    @default(now()) @db.Timestamptz(3)
+  startedAt      DateTime?   @db.Timestamptz(3)
+  finishedAt     DateTime?   @db.Timestamptz(3)
   competitionId  String
   competition    Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
 
@@ -41,7 +41,7 @@ model Player {
 model CompetitionHistory {
   id         String   @id
   code       String
-  endedAt    DateTime
+  endedAt    DateTime @db.Timestamptz(3)
   snapshot   Json
 
   @@index([endedAt])

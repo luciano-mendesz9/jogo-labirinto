@@ -1,12 +1,14 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "prisma/config";
-import { sqliteUrl } from "./src/lib/competition/sqlite-url";
+
+loadEnvConfig(process.cwd());
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
-    path: "prisma/migrations-sqlite",
+    path: "prisma/migrations-postgres",
   },
   datasource: {
-    url: sqliteUrl,
+    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL,
   },
 });

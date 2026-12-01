@@ -1,23 +1,21 @@
 # Labirinto Maker
 
-Competição de robótica do estande da FLIM. A aplicação usa Next.js 16, Prisma 7 e SQLite local. O notebook executa o servidor e guarda a partida; os celulares acessam esse mesmo servidor pela rede do hotspot.
+Competição de robótica do estande da FLIM. A aplicação usa Next.js 16 e PostgreSQL no Neon para compartilhar a partida entre o painel administrativo e os celulares, inclusive quando publicada na Vercel. É necessária conexão com a internet para acessar o banco e o site publicado.
 
-## Como usar
+## Configuração local
 
-1. Use Node.js 22.23.4 (versão indicada em `.node-version`). Uma vez, com internet para instalar pacotes, execute `npm install`. Crie `.env.local` na raiz do projeto com `LABIRINTO_ADMIN_PASSWORD=sua_senha_forte` e mantenha esse arquivo apenas no notebook. Sem essa variável, o acesso administrativo fica desativado.
-2. Conecte o notebook e os celulares ao mesmo hotspot. No notebook, descubra o IP da conexão com `hostname -I` (na configuração atual, `10.254.34.15`).
-3. Execute `npm run dev`. O comando prepara automaticamente o SQLite e abre o servidor na porta 3000 para a rede local. Não é preciso configurar `DATABASE_URL` ou acessar o Neon.
-4. No notebook, abra `http://localhost:3000/admin`. Nos outros aparelhos, abra `http://IP_DO_NOTEBOOK:3000`, por exemplo `http://10.254.34.15:3000`. Use **http**, não https, e não use `localhost` nos celulares.
-5. Entre no admin, escolha de um a cinco labirintos, use o ícone de olho para visualizar cada mapa, crie a partida e coloque o painel em tela cheia.
-6. Os jogadores escolhem nome e avatar, digitam o código de seis dígitos e aguardam aprovação. O admin aprova pelo menos dois e inicia a partida.
+1. Use Node.js 22.23.4 (indicado em `.node-version`) e execute `npm ci`.
+2. Copie `.env.example` para `.env.local`. Configure `DATABASE_URL` com a conexão **pooled** do Neon, `DATABASE_URL_UNPOOLED` com a conexão **direta** do mesmo banco e `LABIRINTO_ADMIN_PASSWORD` com uma senha forte. Não envie `.env.local` ao Git.
+3. Execute `npm run db:migrate` uma vez para aplicar as migrações PostgreSQL. Migrações posteriores também devem ser aplicadas explicitamente antes de publicar uma versão que dependa delas.
+4. Execute `npm run dev`. Abra `http://localhost:3000/admin` para administrar e `http://localhost:3000` para jogar. Para acessar pelo celular na mesma rede, use `http://IP_DO_NOTEBOOK:3000`.
 
-Para usar no estande sem o compilador de desenvolvimento, pare o servidor de desenvolvimento, execute `npm run build` e depois `npm run start`. O comando `start` aplica as migrações SQLite pendentes antes de abrir o servidor. O servidor continua local, na porta 3000. Depois que os pacotes foram instalados, o jogo e o banco não precisam de internet. Se o IP do notebook mudar ao reconectar o hotspot, reinicie o servidor e use o novo IP nos celulares. Se o site não abrir, confira se o hotspot permite comunicação entre seus aparelhos e se o firewall do notebook permite conexões de entrada na porta 3000.
+Para testar o modo de produção local, execute `npm run build` e `npm run start`. A rota `/tutoria` pode ser aberta a qualquer momento. O painel consulta o estado a cada segundo e os jogadores a cada 1,2 segundo.
 
-O banco fica em `data/labirinto-maker.db` no notebook. Esse arquivo não é enviado ao Git. As migrações SQLite ativas ficam em `prisma/migrations-sqlite`; as migrações PostgreSQL antigas ficam apenas como histórico. Partidas antigas do Neon não são transferidas para o arquivo local.
+## Publicação na Vercel
 
-O site usa o SQLite incluído no Node 22; ele não carrega o módulo nativo `better-sqlite3` durante as partidas. Se trocar a versão do Node ou reinstalar pacotes, pare o servidor antes e inicie novamente `npm run dev`. O banco existente permanece no mesmo arquivo.
+Use um projeto Vercel ligado ao repositório `luciano-mendesz9/jogo-labirinto`, separado de outros aplicativos. Configure `DATABASE_URL` e `LABIRINTO_ADMIN_PASSWORD` como segredos do ambiente Production. Configure `DATABASE_URL_UNPOOLED` apenas no ambiente onde você executa `npm run db:migrate`; a aplicação em execução usa somente `DATABASE_URL`. Para Preview, use uma branch própria do Neon e segredos separados, caso habilite esse ambiente. O build não aplica migrações nem precisa consultar o banco.
 
-`/tutoria` pode ser aberta em qualquer momento. O painel atualiza a cada segundo e os jogadores consultam o estado da partida a cada 1,2 segundo. Essa escolha evita uma infraestrutura adicional de WebSocket para o estande.
+As migrações PostgreSQL ativas ficam em `prisma/migrations-postgres`. As pastas `prisma/migrations` e `prisma/migrations-sqlite` são históricas. O arquivo SQLite antigo em `data/` não é usado pela aplicação nem enviado ao Git.
 
 ## Regras
 
@@ -38,6 +36,6 @@ O site usa o SQLite incluído no Node 22; ele não carrega o módulo nativo `bet
 - `src/app/game`: labirintos da competição.
 - `src/app/tutoria`: labirinto de treinamento.
 - `src/app/api`: endpoints de competição, jogador e sessão administrativa.
+- `src/lib/competition`: acesso ao Neon e regras da competição.
 - `src/lib/game`: mapas e simulação originais.
-- `prisma`: modelos e migração SQLite.
-- `data`: banco local do evento.
+- `prisma/migrations-postgres`: migrações PostgreSQL ativas.
